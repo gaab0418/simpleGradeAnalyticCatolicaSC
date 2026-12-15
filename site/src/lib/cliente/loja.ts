@@ -106,10 +106,21 @@ function salvar(historico: Historico, lembrado: boolean, usarLocal = lembrado) {
   }
 }
 
+/** Apaga só o histórico salvo; a ordenação das matérias continua (ver `apagarLayout`). */
 function apagar() {
   for (const area of [localStorage, sessionStorage]) {
     try {
       area.removeItem(CHAVE);
+    } catch {
+      // nada a fazer
+    }
+  }
+}
+
+/** A ordenação só some quando a pessoa sai e pede para limpar tudo deste navegador. */
+function apagarLayout() {
+  for (const area of [localStorage, sessionStorage]) {
+    try {
       area.removeItem(CHAVE_LAYOUT);
     } catch {
       // nada a fazer
@@ -367,6 +378,7 @@ export const acoes = {
     temCookieServidor = false;
     preferirLocal = false;
     apagar();
+    apagarLayout();
     mudar({ ...inicial, fase: "deslogado" });
     if (!eraDemo) {
       const encerrar = () => fetch("/api/sair", { method: "POST", credentials: "same-origin" });
